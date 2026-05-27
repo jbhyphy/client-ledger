@@ -36,6 +36,11 @@ const SESSIONS_PATH = join(LEDGER_DIR, "sessions.json");
 const LOG_PATH = join(LEDGER_DIR, ".auto-log.log");
 
 const DRY_RUN = process.argv.includes("--dry-run");
+const CATCH_UP = process.argv.includes("--catch-up");
+// If --catch-up is set, also process days that already have entries (including
+// today) and append a "delta" session if git/file evidence shows more activity
+// than has been logged so far. Use sparingly — only on demand.
+const CATCH_UP_THRESHOLD_HOURS = 0.5;
 
 type Config = {
   clientName?: string;
@@ -200,26 +205,50 @@ function main(): void {
   const existingDates = new Set(file.sessions.map((s) => s.date));
   const idGen = nextId(file.sessions);
 
-  log(`auto-log starting. project=${projectRoot}. latest=${latestDate}. today=${today}.`);
+  log(`auto-log starting. project=${projectRoot}. latest=${latestDate}. today=${today}. catchUp=${CATCH_UP}`);
+
+  // Sum existing hours per date so --catch-up can compute a delta.
+  const loggedHoursPerDate = new Map<string, number>();
+  for (const s of file.sessions) {
+    loggedHoursPerDate.set(s.date, (loggedHoursPerDate.get(s.date) ?? 0) + s.hours);
+  }
 
   const additions: Session[] = [];
+  // In normal mode, walk from (latest + 1) up to (but not including) today.
+  // In catch-up mode, also include today.
   let cursor = addDays(latestDate, 1);
-  while (cursor < today) {
-    if (existingDates.has(cursor)) { cursor = addDays(cursor, 1); continue; }
+  const endExclusive = CATCH_UP ? addDays(today, 1) : today;
+  while (cursor < endExclusive) {
+    const dateHasEntries = existingDates.has(cursor);
+    if (dateHasEntries && !CATCH_UP) { cursor = addDays(cursor, 1); continue; }
     const commits = commitsForDate(projectRoot, cursor);
     const files = modifiedFilesForDate(projectRoot, config.watchPaths, cursor);
     if (commits.length === 0 && files.length === 0) { cursor = addDays(cursor, 1); continue; }
-    const hours = estimateHours(files, commits);
+    const evidenceHours = estimateHours(files, commits);
+    const alreadyLogged = loggedHoursPerDate.get(cursor) ?? 0;
+    let hours = evidenceHours;
+    let notePrefix = "auto-logged";
+    if (dateHasEntries) {
+      const delta = evidenceHours - alreadyLogged;
+      if (delta < CATCH_UP_THRESHOLD_HOURS) {
+        log(`skip ${cursor}: catch-up delta ${delta.toFixed(2)}h below threshold`);
+        cursor = addDays(cursor, 1);
+        continue;
+      }
+      hours = Math.round(delta * 4) / 4;
+      notePrefix = `auto-logged (catch-up Δ; ${alreadyLogged}h prior)`;
+    }
     const phase = inferCategory(config, files.map((f) => f.path), commits.map((c) => c.msg));
+    const note = `${notePrefix} (${commits.length} commits, ${files.length} file mods): ${(commits.slice(0, 3).map((c) => c.msg).filter(Boolean).join(" | ")) || `${files.length} files`}`.slice(0, 600);
     const entry: Session = {
       id: idGen(),
       date: cursor,
       hours,
       phase,
-      note: buildNote(files, commits),
+      note,
     };
     additions.push(entry);
-    log(`would add ${entry.id} ${cursor} ${hours}h ${phase} — ${commits.length}c/${files.length}f`);
+    log(`would add ${entry.id} ${cursor} ${hours}h ${phase} — ${commits.length}c/${files.length}f${dateHasEntries ? " [catch-up]" : ""}`);
     cursor = addDays(cursor, 1);
   }
 
