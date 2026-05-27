@@ -1,0 +1,44 @@
+{
+  "clientName": "X",
+  "from": "X",
+  "fromSub": "X",
+  "billTo": "X",
+  "billToSub": "X",
+  "currency": "EUR",
+  "discountPercent": 0,
+  "discountLabel": "X",
+  "rates": {
+    "default": 0,
+    "tooling": 0,
+    "docs": 0,
+    "bug-fix": 0
+  },
+  "phaseLabels": {
+    "default": "General development & feature work",
+    "build": "Core build",
+    "planning": "Planning & architecture",
+    "refinement": "Refinement & polish",
+    "tooling": "Internal tooling",
+    "docs": "Documentation & client materials",
+    "bug-fix": "Bug fixes"
+  },
+  "includedBlurb": "X",
+  "paymentTerms": "Payment due within 30 days of the invoice date. Bank transfer preferred; details available on request. Please reference the invoice number above with payment.",
+  "signoff": "_Thank you._",
+  "projectRoot": "../",
+  "watchPaths": [
+    "src",
+    "scripts",
+    "docs"
+  ],
+  "phaseHints": {
+    "docs": ["/docs/", ".md", ".pdf"],
+    "tooling": ["/scripts/"],
+    "bug-fix": []
+  },
+  "commitPhaseHints": {
+    "bug-fix": ["fix(", "fix:", "bug(", "hotfix"],
+    "docs": ["docs(", "docs:"],
+    "tooling": ["chore(", "chore:"]
+  }
+}

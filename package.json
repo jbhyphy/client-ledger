@@ -1,0 +1,27 @@
+{
+  "name": "client-ledger",
+  "version": "0.1.0",
+  "description": "Self-hosted time + expense ledger for solo consultants. JSON-backed, no DB. Includes Claude Code Stop-hook auto-logging that infers sessions from git activity.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Justin Bell",
+  "type": "module",
+  "bin": {
+    "ledger": "./ledger.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "auto-log": "tsx auto-log.ts",
+    "auto-log:dry": "tsx auto-log.ts --dry-run"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

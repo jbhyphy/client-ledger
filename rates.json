@@ -1,0 +1,10 @@
+{
+  "rates": [
+    {
+      "effective": "2026-01-01",
+      "amount": 0,
+      "currency": "EUR",
+      "category": "default"
+    }
+  ]
+}

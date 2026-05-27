@@ -1,0 +1,16 @@
+node_modules/
+.auto-log.log
+
+# Each user's local config (with real client name, rates, etc.) — NOT committed.
+# Use config.example.json as the template.
+config.json
+
+# Generated invoices land in the project root by default; ignore them so users
+# don't accidentally publish billing data when forking.
+invoice-*.md
+invoice-*.pdf
+
+# macOS / IDE noise
+.DS_Store
+.vscode/
+.idea/
