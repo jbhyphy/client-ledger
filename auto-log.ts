@@ -214,9 +214,14 @@ function main(): void {
   }
 
   const additions: Session[] = [];
-  // In normal mode, walk from (latest + 1) up to (but not including) today.
-  // In catch-up mode, also include today.
-  let cursor = addDays(latestDate, 1);
+  // Normal mode: walk forward from (latest + 1) up to (but not including) today.
+  // Catch-up mode: include today AND walk back up to 7 days so already-logged
+  // days get re-evaluated for unlogged deltas (handles "I worked more than the
+  // single auto-entry captured" cases).
+  const sevenDaysAgo = addDays(today, -7);
+  let cursor = CATCH_UP && sevenDaysAgo < latestDate
+    ? sevenDaysAgo
+    : addDays(latestDate, 1);
   const endExclusive = CATCH_UP ? addDays(today, 1) : today;
   while (cursor < endExclusive) {
     const dateHasEntries = existingDates.has(cursor);
